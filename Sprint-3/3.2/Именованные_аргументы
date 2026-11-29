@@ -4,4 +4,4 @@ def info_kwargs(**kwargs):
         print(f"{k}: {v}")
 
 
-info_kwargs()
+info_kwargs(name="Тимур", age=25, city="Москва")
