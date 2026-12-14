@@ -1,69 +1,44 @@
+import pytest
 import requests
+
+url = "https://restful-booker.herokuapp.com"
 
 
 class Booker:
 
-    def get_token(self, home_page, username, password):
-        token = requests.post(
-            f"{home_page}/auth", json={"username": username, "password": password}
-        ).json()
+    def __init__(self, url=url):
+        self.url = url
 
-        return token["token"]
+    def create_booking(self, data):
+        return requests.post(f"{self.url}/booking", json=data)
 
-    def create_booking(self, home_page):
-        create_booking = requests.post(
-            f"{home_page}/booking",
-            json={
-                "firstname": "Jim",
-                "lastname": "Brown",
-                "totalprice": 111,
-                "depositpaid": True,
-                "bookingdates": {"checkin": "2018-01-01", "checkout": "2019-01-01"},
-                "additionalneeds": "Breakfast",
-            },
-        ).json()
+    def get_booking_by_id(self, booking_id):
+        return requests.get(f"{self.url}/booking/{booking_id}")
 
-        return create_booking
+    def get_booking(self):
+        return requests.get(f"{self.url}/booking")
 
-    def get_booking(self, home_page):
-        get_booking = requests.get(f"{home_page}/booking").json()
+    def get_token(self, username, password):
+        response = requests.post(
+            f"{self.url}/auth", json={"username": username, "password": password}
+        )
+        return response.json()["token"]
 
-        return get_booking
+    def put_update(self, booking_id, token, data):
+        return requests.put(
+            f"{self.url}/booking/{booking_id}",
+            headers={"Cookie": f"token={token}"},
+            json=data,
+        )
 
+    def patch_update(self, booking_id, token, data):
+        return requests.patch(
+            f"{self.url}/booking/{booking_id}",
+            headers={"Cookie": f"token={token}"},
+            json=data,
+        )
 
-    def booking_id(self, home_page):
-        booking_id = self.create_booking(home_page)["bookingid"]
-        get_booking_id = requests.get(f"{home_page}/booking/{booking_id}").json()
-
-        return get_booking_id
-
-    def update_booking(self, home_page, get_token):
-        booking_id = self.create_booking["bookingid"]
-        update_booking = requests.put(
-            f"{home_page}/booking/{booking_id}",
-            headers={"Cookie": get_token},
-            json={
-                "firstname": "James",
-                "lastname": "Brown",
-                "totalprice": 111,
-                "depositpaid": True,
-                "bookingdates": {"checkin": "2018-01-01", "checkout": "2019-01-01"},
-                "additionalneeds": "Breakfast",
-            },
-        ).json()
-
-        return update_booking
-
-    def update_booking(self, home_page, get_token):
-        booking_id = self.create_booking["bookingid"]
-        patch_booking = requests.put(
-            f"{home_page}/booking/{booking_id}",
-            headers={"Cookie": get_token},
-            json={"firstname": "James", "lastname": "Brown"},
-        ).json()
-
-        return patch_booking
-
-    def delete_booking(self, home_page):
-        booking_id = self.create_booking["bookingid"]
-        requests.delete(f'{home_page}/booking/:{booking_id}')
+    def delete_booking(self, booking_id, token):
+        return requests.delete(
+            f"{self.url}/booking/{booking_id}", headers={"Cookie": f"token={token}"}
+        )
