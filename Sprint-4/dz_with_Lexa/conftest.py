@@ -42,7 +42,9 @@ def patch_updated_booking_data():
 @pytest.fixture
 def created_booking(booker, booking_data):
     response = booker.create_booking(booking_data)
-    return response.json()
+    data = response.json()
+    yield data
+    booker.delete_booking(data['bookingid'], token)
 
 
 @pytest.fixture

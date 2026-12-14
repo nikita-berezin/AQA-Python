@@ -1,4 +1,3 @@
-import pytest
 import requests
 
 url = "https://restful-booker.herokuapp.com"
