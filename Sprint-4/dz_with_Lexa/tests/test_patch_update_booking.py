@@ -1,5 +1,4 @@
 import pytest
-import requests
 
 
 def test_patch_update_booking(booker, created_booking, token, patch_updated_booking_data):
